@@ -29,7 +29,7 @@ public class MoveScreen extends Screen {
     }
 
     private int bx(double mx) {
-        return (int) ((mx - Shorts.x) * Shorts.BROWSER_W / Shorts.width(height));
+        return (int) ((mx - Shorts.x) * Shorts.browserW / Shorts.width(height));
     }
 
     private int by(double my) {

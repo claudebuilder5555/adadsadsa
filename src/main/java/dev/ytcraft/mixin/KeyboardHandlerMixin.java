@@ -64,6 +64,11 @@ public class KeyboardHandlerMixin {
             ci.cancel();
             return;
         }
+        if (ytcraft$holdingL && !inYouTube && Shorts.visible && ytcraft$shortsKey(key)) {
+            if (current instanceof AdvancementsScreen) mc.gui.setScreen(null);
+            ci.cancel();
+            return;
+        }
         if (key != InputConstants.KEY_L) return;
         ytcraft$holdingL = true;
         if (inYouTube) return; // typing
@@ -79,5 +84,16 @@ public class KeyboardHandlerMixin {
         } else {
             ytcraft$lastL = now;
         }
+    }
+
+    /** L + 1 next, L + 2 comments, L + 3 like or unlike, L + 4 dislike. */
+    @Unique
+    private boolean ytcraft$shortsKey(int key) {
+        if (key == InputConstants.KEY_1) Shorts.next();
+        else if (key == InputConstants.KEY_2) Shorts.comments();
+        else if (key == InputConstants.KEY_3) Shorts.like();
+        else if (key == InputConstants.KEY_4) Shorts.dislike();
+        else return false;
+        return true;
     }
 }
