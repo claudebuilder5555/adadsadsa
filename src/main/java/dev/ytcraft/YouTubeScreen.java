@@ -153,6 +153,24 @@ public class YouTubeScreen extends Screen {
         return true;
     }
 
+    /** Runs however the screen goes away, so sound never carries on behind the game. */
+    @Override
+    public void removed() {
+        Media.pause(browser);
+        super.removed();
+    }
+
+    public static void togglePlay() {
+        Media.toggle(browser);
+    }
+
+    public static void shutdown() {
+        if (browser != null) {
+            browser.close();
+            browser = null;
+        }
+    }
+
     @Override
     public void onClose() {
         minecraft.onTextInputFocusChange(this, false);

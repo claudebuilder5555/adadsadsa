@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ytcraft",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "YTCraft",
   "description": "YouTube inside Minecraft. L L for YouTube, hold L + D D D for Shorts, hold L + A to move.",
   "environment": "client",

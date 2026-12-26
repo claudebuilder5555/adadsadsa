@@ -19,7 +19,7 @@ public class MoveScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
         Shorts.draw(g); // the HUD copy sits behind the screen blur, so draw it again on top
-        g.centeredText(font, Component.literal("Drag to move. Click to use. Scroll for next. Esc to finish."),
+        g.centeredText(font, Component.literal("Drag to move. Click to use. Scroll for next. Hold L + A to finish."),
                 width / 2, 6, 0xFFFFFFFF);
     }
 
@@ -75,14 +75,19 @@ public class MoveScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent e) {
-        if (e.isEscape()) onClose();
-        else if (Shorts.browser != null) Shorts.browser.onKeyPressed(e);
+        if (e.isEscape()) return true; // only L + A puts the mouse away
+        if (Shorts.browser != null) Shorts.browser.onKeyPressed(e);
         return true;
     }
 
     @Override
     public void onClose() {
         minecraft.gui.setScreen(null);
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
     }
 
     @Override
