@@ -1,75 +1,51 @@
 package dev.ytcraft;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.dimaskama.mcef.api.MCEFApi;
 import net.dimaskama.mcef.api.MCEFBrowser;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
 
-/** A tall Shorts window drawn over the game while you keep playing. */
-public class Shorts implements ClientModInitializer {
-    private static boolean on;
-    private static MCEFBrowser browser;
+/** Floating Shorts panel that stays on screen while you play. */
+public final class Shorts {
+    public static final int BROWSER_W = 405, BROWSER_H = 720;
+    public static boolean visible;
+    public static MCEFBrowser browser;
+    public static int x = 10, y = 10;
 
-    @Override
-    public void onInitializeClient() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ytcraft", "shorts"),
-                (g, delta) -> render(g));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(Shorts::stop));
+    public static int height(int screenHeight) {
+        return screenHeight * 3 / 5;
+    }
+
+    public static int width(int screenHeight) {
+        return height(screenHeight) * BROWSER_W / BROWSER_H;
     }
 
     public static void toggle() {
-        if (on) stop();
-        else on = true;
+        visible = !visible;
+        if (!visible && browser != null) {
+            browser.close(); // stops the sound too
+            browser = null;
+        }
     }
 
-    private static void stop() {
-        on = false;
-        if (browser != null) browser.close();
-        browser = null;
-    }
-
-    public static boolean arrow(KeyEvent e) {
-        if (!on || browser == null) return false;
-        if (e.key() != InputConstants.KEY_UP && e.key() != InputConstants.KEY_DOWN) return false;
-        browser.onKeyPressed(e);
-        browser.onKeyReleased(e);
-        return true;
-    }
-
-    private static void render(GuiGraphicsExtractor g) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!on || mc.player == null || mc.gui.screen() != null) return;
-
-        int h = g.guiHeight() * 65 / 100;
-        int w = h * 9 / 16;
-        int x = (g.guiWidth() - w) / 2;
-        int y = (g.guiHeight() - h) / 2;
-
+    public static void draw(GuiGraphicsExtractor g) {
+        if (!visible) return;
         if (browser == null) {
-            if (!MCEFApi.initialize().isDone()) {
-                g.centeredText(mc.font, Component.literal("Loading browser..."), g.guiWidth() / 2, y, 0xFFFFFFFF);
-                return;
-            }
+            if (!MCEFApi.initialize().isDone()) return;
             browser = MCEFApi.getInstance().createBrowser("https://www.youtube.com/shorts", false);
-            browser.resize(405, 720);
-            browser.setFocus(true);
+            browser.resize(BROWSER_W, BROWSER_H);
         }
         GpuTextureView view = browser.getTextureView();
         if (view == null) return;
+        int w = width(g.guiHeight()), h = height(g.guiHeight());
+        x = Math.max(0, Math.min(x, g.guiWidth() - w));
+        y = Math.max(0, Math.min(y, g.guiHeight() - h));
         g.guiRenderState.addGuiElement(new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED,
                 TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)),
