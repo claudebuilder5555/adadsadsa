@@ -1,6 +1,7 @@
 package dev.ytcraft.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.ytcraft.Help;
 import dev.ytcraft.Media;
 import dev.ytcraft.MoveScreen;
 import dev.ytcraft.Shorts;
@@ -36,6 +37,12 @@ public class KeyboardHandlerMixin {
         }
         if (action != InputConstants.PRESS || mc.player == null || (!inGame && !inYouTube)) return;
 
+        if (ytcraft$holdingL && !inYouTube && key == InputConstants.KEY_H) {
+            Help.visible = !Help.visible;
+            if (current instanceof AdvancementsScreen) mc.gui.setScreen(null);
+            ci.cancel();
+            return;
+        }
         if (ytcraft$holdingL && key == InputConstants.KEY_P) {
             if (inYouTube) {
                 YouTubeScreen.togglePlay();

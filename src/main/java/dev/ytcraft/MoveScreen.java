@@ -19,6 +19,7 @@ public class MoveScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
         Shorts.draw(g); // the HUD copy sits behind the screen blur, so draw it again on top
+        Help.draw(g);
         g.centeredText(font, Component.literal("Drag to move. Click to use. Scroll for next. Hold L + A to finish."),
                 width / 2, 6, 0xFFFFFFFF);
     }

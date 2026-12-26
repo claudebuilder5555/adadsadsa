@@ -9,7 +9,10 @@ public class YTCraft implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ytcraft", "shorts"),
-                (graphics, delta) -> Shorts.draw(graphics));
+                (graphics, delta) -> {
+                    Shorts.draw(graphics);
+                    Help.draw(graphics);
+                });
         // Leaving a world or server closes both browsers, so nothing keeps playing.
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             YouTubeScreen.shutdown();
