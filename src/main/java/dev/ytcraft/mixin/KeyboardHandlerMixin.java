@@ -45,12 +45,6 @@ public class KeyboardHandlerMixin {
             ci.cancel();
             return;
         }
-        if (ytcraft$holdingL && !inYouTube && key == InputConstants.KEY_1) {
-            Shorts.next();
-            if (current instanceof AdvancementsScreen) mc.gui.setScreen(null);
-            ci.cancel();
-            return;
-        }
         if (ytcraft$holdingL && !inYouTube && key == InputConstants.KEY_D) {
             Shorts.toggle();
             mc.gui.setScreen(null);
