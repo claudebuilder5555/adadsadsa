@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** L, L = YouTube. Hold L + D = Shorts. Hold L + A = mouse. Hold L + P = pause/play. */
+/** L, L = YouTube. Hold L + D = Shorts. Hold L + A = mouse. Hold L + P = pause/play. Hold L + 1 = next Short. */
 @Mixin(KeyboardHandler.class)
 public class KeyboardHandlerMixin {
     @Unique private long ytcraft$lastL;
@@ -41,6 +41,12 @@ public class KeyboardHandlerMixin {
                 return;
             }
             Media.toggle(Shorts.browser);
+            if (current instanceof AdvancementsScreen) mc.gui.setScreen(null);
+            ci.cancel();
+            return;
+        }
+        if (ytcraft$holdingL && !inYouTube && key == InputConstants.KEY_1) {
+            Shorts.next();
             if (current instanceof AdvancementsScreen) mc.gui.setScreen(null);
             ci.cancel();
             return;
