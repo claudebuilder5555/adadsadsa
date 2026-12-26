@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "ytcraft",
+  "version": "1.0.0",
+  "name": "YTCraft",
+  "description": "YouTube inside Minecraft. Double-tap L.",
+  "environment": "client",
+  "mixins": ["ytcraft.mixins.json"],
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*", "mcef-modern": "*" }
+}

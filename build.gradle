@@ -1,0 +1,23 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.18-SNAPSHOT' }
+
+version = '1.0.0'
+group = 'dev.ytcraft'
+base { archivesName = 'ytcraft' }
+
+repositories {
+    maven { url = uri('https://maven.dimaskama.net/releases') }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.19.5'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.163.0+26.3'
+    compileOnly 'net.dimaskama:mcef-modern:0.3.3+mc26.3.jcef146.0.10'
+    compileOnly 'me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
