@@ -2,6 +2,7 @@ package dev.ytcraft.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.ytcraft.Help;
+import dev.ytcraft.HelpScreen;
 import dev.ytcraft.Media;
 import dev.ytcraft.MoveScreen;
 import dev.ytcraft.Shorts;
@@ -29,7 +30,8 @@ public class KeyboardHandlerMixin {
         Minecraft mc = Minecraft.getInstance();
         Screen current = mc.gui.screen();
         boolean inYouTube = current instanceof YouTubeScreen;
-        boolean inGame = current == null || current instanceof AdvancementsScreen || current instanceof MoveScreen;
+        boolean inGame = current == null || current instanceof AdvancementsScreen || current instanceof MoveScreen
+                || current instanceof HelpScreen;
 
         if (action != InputConstants.PRESS && action != InputConstants.REPEAT) {
             if (key == InputConstants.KEY_L) ytcraft$holdingL = false;
@@ -50,6 +52,11 @@ public class KeyboardHandlerMixin {
             }
             Media.toggle(Shorts.browser);
             if (current instanceof AdvancementsScreen) mc.gui.setScreen(null);
+            ci.cancel();
+            return;
+        }
+        if (ytcraft$holdingL && !inYouTube && key == InputConstants.KEY_H) {
+            mc.gui.setScreen(current instanceof HelpScreen ? null : new HelpScreen());
             ci.cancel();
             return;
         }
