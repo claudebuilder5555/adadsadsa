@@ -3,9 +3,13 @@
   "id": "ytcraft",
   "version": "1.1.0",
   "name": "YTCraft",
-  "description": "YouTube inside Minecraft. L L for YouTube, L L L for Shorts.",
+  "description": "YouTube inside Minecraft. L L for YouTube, hold L + D D D for Shorts, hold L + A to move.",
   "environment": "client",
-  "entrypoints": { "client": ["dev.ytcraft.YTCraft"] },
+  "entrypoints": {
+    "client": [
+      "dev.ytcraft.YTCraft"
+    ]
+  },
   "mixins": [
     "ytcraft.mixins.json"
   ],
@@ -15,10 +19,5 @@
     "java": ">=25",
     "fabric-api": "*",
     "mcef-modern": "*"
-  },
-  "entrypoints": {
-    "client": [
-      "dev.ytcraft.Shorts"
-    ]
   }
 }

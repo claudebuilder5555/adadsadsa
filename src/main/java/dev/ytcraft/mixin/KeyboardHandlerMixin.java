@@ -1,7 +1,6 @@
 package dev.ytcraft.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.ytcraft.Shorts;
 import dev.ytcraft.MoveScreen;
 import dev.ytcraft.Shorts;
 import dev.ytcraft.YouTubeScreen;
