@@ -1,6 +1,7 @@
 package dev.ytcraft.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.ytcraft.Shorts;
 import dev.ytcraft.YouTubeScreen;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,13 @@ public class KeyboardHandlerMixin {
 
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void ytcraft$doubleL(long window, int action, KeyEvent event, CallbackInfo ci) {
-        if (action != InputConstants.PRESS || event.key() != InputConstants.KEY_L) return;
+        if (action != InputConstants.PRESS) return;
+        // Arrow up/down changes the Short while you play.
+        if (Minecraft.getInstance().gui.screen() == null && Shorts.arrow(event)) {
+            ci.cancel();
+            return;
+        }
+        if (event.key() != InputConstants.KEY_L) return;
         Minecraft mc = Minecraft.getInstance();
         Screen current = mc.gui.screen();
         if (mc.player == null || (current != null && !(current instanceof AdvancementsScreen))) return;

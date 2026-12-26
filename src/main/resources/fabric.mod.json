@@ -1,10 +1,23 @@
 {
   "schemaVersion": 1,
   "id": "ytcraft",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "YTCraft",
-  "description": "YouTube inside Minecraft. Double-tap L.",
+  "description": "YouTube inside Minecraft. L L for YouTube, L L L for Shorts.",
   "environment": "client",
-  "mixins": ["ytcraft.mixins.json"],
-  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*", "mcef-modern": "*" }
+  "mixins": [
+    "ytcraft.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "mcef-modern": "*"
+  },
+  "entrypoints": {
+    "client": [
+      "dev.ytcraft.Shorts"
+    ]
+  }
 }

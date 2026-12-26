@@ -51,6 +51,12 @@ public class YouTubeScreen extends Screen {
         }
     }
 
+    private static void pauseVideo() {
+        if (browser == null) return;
+        CefFrame f = browser.getCefBrowser().getMainFrame();
+        if (f != null) f.executeJavaScript("document.querySelectorAll('video').forEach(v=>v.pause())", f.getURL(), 0);
+    }
+
     private static int px(double v) {
         return (int) Math.round(v * Minecraft.getInstance().getWindow().getGuiScale());
     }
@@ -118,6 +124,13 @@ public class YouTubeScreen extends Screen {
     public boolean keyPressed(KeyEvent e) {
         if (e.isEscape()) {
             onClose();
+            return true;
+        }
+        // A third quick L switches to the Shorts overlay.
+        if (e.key() == InputConstants.KEY_L && System.currentTimeMillis() - openedAt < 500) {
+            pauseVideo();
+            onClose();
+            Shorts.toggle();
             return true;
         }
         if (browser == null) return true;
