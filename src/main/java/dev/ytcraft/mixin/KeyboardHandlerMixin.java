@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class KeyboardHandlerMixin {
     @Unique private long ytcraft$lastL;
     @Unique private boolean ytcraft$holdingL;
+    @Unique private long ytcraft$lAt;
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void ytcraft$keys(long window, int action, KeyEvent event, CallbackInfo ci) {
         int key = event.key();
@@ -58,13 +59,16 @@ public class KeyboardHandlerMixin {
             ci.cancel();
             return;
         }
-        if (ytcraft$holdingL && !inYouTube && Shorts.visible && ytcraft$shortsKey(key)) {
+        // Numbers work with L held, or tapped within 1.5 seconds after L.
+        boolean afterL = ytcraft$holdingL || System.currentTimeMillis() - ytcraft$lAt < 1500;
+        if (afterL && !inYouTube && Shorts.visible && ytcraft$shortsKey(key)) {
             if (current instanceof AdvancementsScreen) mc.gui.setScreen(null);
             ci.cancel();
             return;
         }
         if (key != InputConstants.KEY_L) return;
         ytcraft$holdingL = true;
+        ytcraft$lAt = System.currentTimeMillis();
         if (inYouTube) return; // typing
         if (current instanceof MoveScreen) {
             ci.cancel();

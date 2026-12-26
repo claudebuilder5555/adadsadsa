@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.network.chat.Component;
 import org.cef.browser.CefFrame;
 import org.joml.Matrix3x2f;
 
@@ -51,6 +52,9 @@ public final class Shorts {
         x = Math.max(0, Math.min(x, g.guiWidth() - w));
         y = Math.max(0, Math.min(y, g.guiHeight() - h));
         drawRounded(g, view, w, h);
+        if (System.currentTimeMillis() < statusUntil) {
+            g.centeredText(Minecraft.getInstance().font, Component.literal(status), x + w / 2, y + 4, 0xFFFFFF55);
+        }
     }
 
     /** Draws in real screen pixels, trimming each row near the top and bottom to round the corners. */
@@ -86,18 +90,30 @@ public final class Shorts {
         if (f != null) f.executeJavaScript(js, f.getURL(), 0);
     }
 
-    /** Clicks the matching button belonging to the Short in the middle of the page. */
-    private static void click(String selector) {
-        run("(()=>{const mid=innerHeight/2;const d=e=>{const r=e.getBoundingClientRect();"
-                + "return r.height?Math.abs(r.top+r.height/2-mid):1e9;};"
-                + "const b=[...document.querySelectorAll('" + selector + "')].sort((a,c)=>d(a)-d(c))[0];"
-                + "if(b)b.click();})()");
+    private static String status = "";
+    private static long statusUntil;
+
+    private static void show(String text) {
+        status = text;
+        statusUntil = System.currentTimeMillis() + 1500;
+    }
+
+    /** Clicks the matching button nearest the middle of the page; matches by element or by its label. */
+    private static void click(String selector, String label) {
+        run("(()=>{const mid=innerHeight/2;const vis=e=>e.getBoundingClientRect().height>0;"
+                + "const d=e=>{const r=e.getBoundingClientRect();return Math.abs(r.top+r.height/2-mid);};"
+                + "let l=[...document.querySelectorAll('" + selector + "')].filter(vis);"
+                + "if(!l.length)l=[...document.querySelectorAll('button')].filter(e=>vis(e)&&/" + label
+                + "/i.test(e.getAttribute('aria-label')||''));"
+                + "l.sort((a,c)=>d(a)-d(c));if(l[0])l[0].click();})()");
     }
 
     public static void next() {
-        run("(()=>{const b=document.querySelector('#navigation-button-down button');if(b){b.click();return;}"
-                + "const c=document.querySelector('#shorts-container');"
-                + "if(c)c.scrollBy({top:c.clientHeight,behavior:'smooth'});})()");
+        show("Next");
+        run("(()=>{const b=document.querySelector('#navigation-button-down button,"
+                + "button[aria-label=\\'Next video\\']');if(b){b.click();return;}"
+                + "document.body.dispatchEvent(new KeyboardEvent('keydown',"
+                + "{key:'ArrowDown',code:'ArrowDown',keyCode:40,which:40,bubbles:true}));})()");
     }
 
     public static void comments() {
@@ -105,15 +121,18 @@ public final class Shorts {
         boolean open = browserW == NARROW_W;
         browserW = open ? WIDE_W : NARROW_W;
         browser.resize(browserW, BROWSER_H);
-        if (open) click("#comments-button button");
-        else click("ytd-engagement-panel-section-list-renderer #visibility-button button");
+        show(open ? "Comments" : "Comments closed");
+        if (open) click("#comments-button button", "comment");
+        else click("ytd-engagement-panel-section-list-renderer #visibility-button button", "^close");
     }
 
     public static void like() {
-        click("like-button-view-model button");
+        show("Like");
+        click("like-button-view-model button", "^like");
     }
 
     public static void dislike() {
-        click("dislike-button-view-model button");
+        show("Dislike");
+        click("dislike-button-view-model button", "^dislike");
     }
 }
